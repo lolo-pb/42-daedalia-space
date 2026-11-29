@@ -144,6 +144,7 @@ long DecodeString(char *s)
       else if (!strcmp(s,"CFS_FSW")) return CFS_FSW;
       else if (!strcmp(s,"HEXAPOD_FSW")) return HEXAPOD_FSW;
       else if (!strcmp(s,"LUNARCOMM_FSW")) return LUNARCOMM_FSW;
+      else if (!strcmp(s,"CUBESAT_FSW")) return CUBESAT_FSW;
 
       else if (!strcmp(s,"PHOBOS")) return PHOBOS;
       else if (!strcmp(s,"DEIMOS")) return DEIMOS;

@@ -2,7 +2,7 @@
 1-U Cubesat                   !  Description
 "Cube 1"                      !  Label
 GenScSpriteAlpha.ppm          !  Sprite File Name
-PASSIVE_FSW                   !  Flight Software Identifier
+CUBESAT_FSW                   !  Flight Software Identifier
 0.2                           !  FSW Sample Time, sec
 ************************* Orbit Parameters ****************************
 ENCKE                         !  Orbit Prop FIXED, EULER_HILL, or ENCKE

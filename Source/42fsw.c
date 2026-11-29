@@ -13,6 +13,7 @@
 
 
 #include "42.h"
+#include "CubeSatFsw.h"
 
 void AcFsw(struct AcType *AC);
 #ifdef _AC_STANDALONE_
@@ -2174,6 +2175,9 @@ void FlightSoftWare(struct SCType *S)
                break;
             case LUNARCOMM_FSW:
                LunarCommFSW(S);
+               break;
+            case CUBESAT_FSW:
+               CubeSatFsw(S);
                break;
             case CFS_FSW:
                #ifdef _AC_STANDALONE_

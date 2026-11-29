@@ -280,7 +280,7 @@ $(OBJ)42environs.o  : $(SRC)42environs.c $(INC)42.h
 $(OBJ)42ephem.o     : $(SRC)42ephem.c $(INC)42.h
 	$(CC) $(CFLAGS) -c $(SRC)42ephem.c -o $(OBJ)42ephem.o
 
-$(OBJ)42fsw.o       : $(SRC)42fsw.c $(INC)Ac.h $(INC)AcTypes.h
+$(OBJ)42fsw.o       : $(SRC)42fsw.c $(INC)Ac.h $(INC)AcTypes.h $(INC)CubeSatFsw.h
 	$(CC) $(CFLAGS) -c $(SRC)42fsw.c -o $(OBJ)42fsw.o
 
 $(OBJ)CubeSatFsw.o  : $(SRC)CubeSatFsw.c $(INC)CubeSatFsw.h $(INC)42.h
