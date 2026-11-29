@@ -137,9 +137,19 @@ void CubeSatFsw(struct SCType *S){
     double requestedTorque[3];
     double requestedDipole[3] = {0.0, 0.0, 0.0};
 
-    if (AC->Time >= 5000.0) {
+    if (AC->Time >= 45000.0) {
         targetAttitude[0] = 1.0;
         targetAttitude[3] = 0.0;
+    }
+    else if (AC->Time >= 30000.0 && AC->Time < 45000.0) {
+        double targetMatrix[3][3];
+        A2C(123, 0.0, 0.5 * AC->Pi, 0.5 * AC->Pi, targetMatrix);
+        C2Q(targetMatrix, targetAttitude);
+    }
+    else if (AC->Time >= 17000.0 && AC->Time < 30000.0) {
+        double targetMatrix[3][3];
+        A2C(123, 0.5 * AC->Pi, 0.5 * AC->Pi, 0.0, targetMatrix);
+        C2Q(targetMatrix, targetAttitude);
     }
 
     QxQT(estimatedAttitude, targetAttitude, errorQuaternion);
