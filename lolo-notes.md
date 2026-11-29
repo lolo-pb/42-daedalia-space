@@ -1,5 +1,12 @@
 # 42 spacecraft simulator
 
+## Things
+
+0.00191  0.00191  0.00167     ! Moments of Inertia (kg-m^2)
+0.0      0.0      0.0         ! Products of Inertia (xy,xz,yz)
+
+we need to randomize these when testing
+
 ## Build and run on Linux / WSL
 
 The [Makefile](Makefile) enables AddressSanitizer by default. Build with `make -j4` and launch with `./42`. If your objects predate this change, rebuild once with `make -B -j4`.

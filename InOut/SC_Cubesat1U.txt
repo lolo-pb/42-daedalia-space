@@ -28,8 +28,8 @@ NONE                        ! Shaker File Name
 1                             ! Number of Bodies
 ================================ Body 0 ================================
 1.0                           ! Mass
-2.0  3.0  1.2                 ! Moments of Inertia (kg-m^2)
-0.0  0.0  0.0                 ! Products of Inertia (xy,xz,yz)
+0.00191  0.00191  0.00167     ! Moments of Inertia (kg-m^2)
+0.0      0.0      0.0         ! Products of Inertia (xy,xz,yz)
 0.0  0.0  0.0                 ! Location of mass center, m
 0.0  0.0  0.0                 ! Constant Embedded Momentum (Nms)
 0.0  0.0  0.0                 ! Constant Embedded Magnetic Dipole (A-m^2)
