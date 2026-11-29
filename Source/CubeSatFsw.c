@@ -1,5 +1,14 @@
 #include "42.h"
 #include "CubeSatFsw.h"
+
+#define PID_DEFAULTS              \
+.integral = 0.0,              \
+.accumulated_integral = 0.0,  \
+.minimum_integral = -1.0,     \
+.maximum_integral =  1.0,     \
+.minimum_output = -1.0,       \
+.maximum_output =  1.0
+
 /*
     Notes:
     MTB is magnectic torque bar, aka magnetorquer
@@ -51,11 +60,23 @@ void CubeSatMixDipole(struct AcType *AC, const double requestedDipole[3]){
 
 void CubeSatFsw(struct SCType *S){
     struct AcType *AC = &S->AC;
-    static PID attitudePid[3] = { // 3 PIDS for each axis /// TODO : This needs tu tuning
-        {.minimum_integral = -1.0, .maximum_integral = 1.0, .minimum_output = -1.0, .maximum_output = 1.0},
-        {.minimum_integral = -1.0, .maximum_integral = 1.0, .minimum_output = -1.0, .maximum_output = 1.0},
-        {.minimum_integral = -1.0, .maximum_integral = 1.0, .minimum_output = -1.0, .maximum_output = 1.0}
-    };
+    static PID attitudePid[3] = {
+    { // X
+        PID_DEFAULTS,
+        .proportional = 0.000000000955,
+        .derivative = 0.00000191,
+    },{ // Y
+        PID_DEFAULTS,
+        .proportional = 0.000000000955,
+        .derivative = 0.00000191,
+    },{ // Z
+        PID_DEFAULTS,
+        .proportional = 0.000000000835,
+        .derivative = 0.00000167,
+    },
+};
+
+    
 
     // TODO : Initial values are assumed
     static double estimatedAttitude[4] = {0.0, 0.0, 0.0, 1.0}; 
