@@ -7,6 +7,12 @@
 
 we need to randomize these when testing
 
+
+For better logs on the next test, we can enable the existing gyro, magnetometer, Sun-sensor and magnetorquer CSV outputs in Inp_AcOutput.txt. Those would show what the controller receives and commands.
+
+The most useful additional logging would be our own controller values: estimated attitude, target attitude, error quaternion, requested torque and requested dipole. Comparing those with the actual attitude in Sc.csv would help distinguish estimator drift from controller behaviour. I haven’t changed the logging configuration.
+
+
 ## Build and run on Linux / WSL
 
 The [Makefile](Makefile) enables AddressSanitizer by default. Build with `make -j4` and launch with `./42`. If your objects predate this change, rebuild once with `make -B -j4`.
