@@ -246,6 +246,7 @@
 #define CFS_FSW 9
 #define HEXAPOD_FSW 10
 #define LUNARCOMM_FSW 11
+#define CUBESAT_FSW 12
 
 /* Command Types */
 #define CMD_DIRECTION 0

@@ -1,5 +1,18 @@
 # 42 spacecraft simulator
 
+## Things
+
+0.00191  0.00191  0.00167     ! Moments of Inertia (kg-m^2)
+0.0      0.0      0.0         ! Products of Inertia (xy,xz,yz)
+
+we need to randomize these when testing
+
+
+For better logs on the next test, we can enable the existing gyro, magnetometer, Sun-sensor and magnetorquer CSV outputs in Inp_AcOutput.txt. Those would show what the controller receives and commands.
+
+The most useful additional logging would be our own controller values: estimated attitude, target attitude, error quaternion, requested torque and requested dipole. Comparing those with the actual attitude in Sc.csv would help distinguish estimator drift from controller behaviour. I haven’t changed the logging configuration.
+
+
 ## Build and run on Linux / WSL
 
 The [Makefile](Makefile) enables AddressSanitizer by default. Build with `make -j4` and launch with `./42`. If your objects predate this change, rebuild once with `make -B -j4`.
@@ -11,6 +24,21 @@ The instrumented build got past a GUI startup crash observed under WSLg. The cau
 - Click and drag on the scene outside the menus to swing around the satellite. This works in the default Track Host mode.
 - Use the range + and − buttons in the Host panel to move farther away or closer.
 - Press Left or Right Arrow to narrow or widen the field of view
+
+## Potential changes
+
+- A nicer web GD dashboard, we can use the sockets or smth view TX/RX example
+
+- We can reorganize this into folders{
+    There’s a third kind of file, Orb_Cube.txt, which describes the orbit. So the relationship is:
+
+    Inp_Sim.txt                 The whole simulation
+    ├── Orb_Cube.txt            The orbit
+    └── SC_Cubesat1U.txt        The spacecraft
+        └── Cubesat_1U.obj      Its 3D shape, in Model/
+
+    Each file has its own expected format; they aren’t interchangeable.
+}
 
 ## Entry points
 
