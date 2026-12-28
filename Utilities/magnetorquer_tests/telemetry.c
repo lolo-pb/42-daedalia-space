@@ -68,6 +68,8 @@ void MtbObserveStep(void)
    mtb_init();
    if (SC[0].Nmtb != 5) mtb_fail("expected five magnetorquers");
    if (SimTime > STOPTIME + 1e-9) return;
+   /* Record and evaluate settling at whole simulation seconds. */
+   if (fabs(SimTime - nearbyint(SimTime)) > 1.0e-7) return;
    double same = 0, opposite = 0;
    for (int i = 0; i < 4; i++) {
       same += pow(mtb_target[i] - mtb_hold_target[i], 2);
@@ -94,6 +96,7 @@ void MtbObserveStep(void)
    if (!isfinite(angle)) mtb_fail("invalid error");
    if (angle <= mtb_tolerance) { if (mtb_candidate < 0) mtb_candidate = SimTime; }
    else mtb_candidate = -1;
+   mtb_last = SimTime;
    for (int i = 0; i < 5; i++) {
       if (!isfinite(SC[0].MTB[i].M)) mtb_fail("invalid moment");
       for (int j = 0; j < 3; j++) net[j] += SC[0].MTB[i].M * SC[0].MTB[i].A[j];
@@ -108,7 +111,6 @@ void MtbObserveStep(void)
    for (int i = 0; i < 3; i++) fprintf(mtb_data, ",%.17g", net[i]);
    fprintf(mtb_data, ",%.17g\n", sqrt(norm));
    if (ferror(mtb_data)) mtb_fail("telemetry write failed");
-   mtb_last = SimTime;
 }
 
 void MtbObserveFinish(void)

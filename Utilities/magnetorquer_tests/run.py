@@ -88,7 +88,7 @@ def copy_root(destination):
             p = Path(directory) / name
             if name in ignored or name.endswith(('.o', '.42', '.csv', '.pyc')) or (p.is_symlink()):
                 result.append(name)
-            elif p == ROOT / 'InOut' / 'graphs':
+            elif p in (ROOT / 'InOut' / 'graphs', HERE / 'results'):
                 result.append(name)
         return result
     shutil.copytree(ROOT, destination, ignore=ignore)
@@ -125,14 +125,18 @@ def validate_output(case, limits):
     with (case / 'telemetry.csv').open(newline='') as f:
         rows = csv.DictReader(f)
         last = None
+        count = 0
         for row in rows:
+            if abs(float(row['time']) - count) > 1e-7:
+                raise ValueError('telemetry must contain one sample per second')
+            count += 1
             if not all(math.isfinite(float(v)) for v in row.values()):
                 raise ValueError('nonfinite telemetry')
             for i, limit in enumerate(limits):
                 if abs(float(row[f'mtb{i}'])) > limit + 1e-12:
                     raise ValueError(f'MTB {i} exceeds configured limit')
             last = row
-        if last is None or abs(float(last['time']) - 64000) > 1e-8:
+        if count != 64001 or last is None or abs(float(last['time']) - 64000) > 1e-8:
             raise ValueError('simulation telemetry is incomplete')
     with (case / 'settling.csv').open(newline='') as f:
         holds = list(csv.DictReader(f))

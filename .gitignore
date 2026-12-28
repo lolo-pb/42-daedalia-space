@@ -11,3 +11,4 @@ a.out
 *.ipynb_checkpoints
 /InOut/graphs
 /Utilities/magnetorquer_tests/results/
+/Utilities/magnetorquer_tests/results.zip
