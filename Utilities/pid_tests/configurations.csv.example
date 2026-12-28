@@ -1,2 +1,4 @@
-case_id,x_kp,x_ki,x_kd,y_kp,y_ki,y_kd,z_kp,z_ki,z_kd
-current,9.55e-10,0,1.91e-6,9.55e-10,0,1.91e-6,8.35e-10,0,1.67e-6
+case_id,natural_frequency
+current,0.0005
+slower,0.00025
+faster,0.001

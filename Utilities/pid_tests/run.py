@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one isolated 42 simulation for each PID configuration in a CSV."""
+"""Run one isolated 42 simulation for each natural frequency in a CSV."""
 import argparse
 import csv
 import importlib.util
@@ -15,7 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 MAGNETORQUER_TESTS = ROOT / 'Utilities' / 'magnetorquer_tests'
-FIELDS = ['case_id', 'x_kp', 'x_ki', 'x_kd', 'y_kp', 'y_ki', 'y_kd', 'z_kp', 'z_ki', 'z_kd']
+FIELDS = ['case_id', 'natural_frequency']
 
 
 def read_cases(path):
@@ -30,13 +30,13 @@ def read_cases(path):
             if not name or not re.fullmatch(r'[A-Za-z0-9_-]+', name) or name in seen or None in row:
                 raise ValueError(f'invalid or duplicate case ID: {name!r}')
             try:
-                gains = [float(row[key]) for key in FIELDS[1:]]
+                frequency = float(row['natural_frequency'])
             except (TypeError, ValueError) as exc:
-                raise ValueError(f'invalid gains for {name}') from exc
-            if not all(math.isfinite(value) for value in gains):
-                raise ValueError(f'gains must be finite for {name}')
+                raise ValueError(f'invalid natural frequency for {name}') from exc
+            if not math.isfinite(frequency) or frequency <= 0:
+                raise ValueError(f'natural frequency must be finite and positive for {name}')
             seen.add(name)
-            cases.append((name, gains))
+            cases.append((name, frequency))
     if not cases:
         raise ValueError('CSV has no configurations')
     return cases
@@ -61,7 +61,19 @@ def instrument(root, helpers, build_log):
     # The existing instrumentation reads actual attitude and delivered coil moments.
     with (root / 'Source' / '42exec.c').open('a') as f:
         f.write('\nvoid CameraModel(struct SCType *S) { fprintf(stderr, \"Camera unavailable in headless experiment\\n\"); exit(1); }\n')
-    patch = MAGNETORQUER_TESTS / 'instrumentation.patch'
+    patch_text = (MAGNETORQUER_TESTS / 'instrumentation.patch').read_text()
+    first_hunk = '''@@ -1,5 +1,6 @@
+ #include "42.h"
+ #include "CubeSatFsw.h"
++#include "magnetorquer_telemetry.h"
+ 
+ #define PID_DEFAULTS              \\
+ .integral = 0.0,              \\
+'''
+    if patch_text.count(first_hunk) != 1:
+        raise ValueError('unexpected telemetry patch')
+    patch = root / 'pid_instrumentation.patch'
+    patch.write_text(patch_text.replace(first_hunk, ''))
     helpers.run_command(['patch', '--dry-run', '-p1', '-i', str(patch)], root, build_log)
     helpers.run_command(['patch', '-p1', '-i', str(patch)], root, build_log)
     shutil.copy2(MAGNETORQUER_TESTS / 'telemetry.h', root / 'Include' / 'magnetorquer_telemetry.h')
@@ -75,25 +87,33 @@ def instrument(root, helpers, build_log):
     telemetry.write_text(text.replace(old, new))
     source = root / 'Source' / 'CubeSatFsw.c'
     text = source.read_text()
+    include = '#include "CubeSatFsw.h"'
+    if text.count(include) != 1:
+        raise ValueError('unexpected CubeSat header')
+    text = text.replace(include, include + '\n#include "magnetorquer_telemetry.h"')
+    text, replacements = re.subn(
+        r'^#define\s+NATURAL_FREQUENCY\s+[^\n]+$',
+        'static double testNaturalFrequency;\n#define NATURAL_FREQUENCY testNaturalFrequency',
+        text, flags=re.MULTILINE)
+    if replacements != 1:
+        raise ValueError('unexpected natural frequency definition in CubeSatFsw.c')
     marker = '    // TODO : Initial values are assumed'
     if text.count(marker) != 1:
-        raise ValueError('unexpected CubeSat PID initialization')
-    load = '''    /* Read the gains once from this run's input directory. */
-    static int pidGainsLoaded = 0;
-    if (!pidGainsLoaded) {
-        FILE *gainsFile = FileOpen(InOutPath, "pid_gains.txt", "r");
-        for (int axis = 0; axis < 3; axis++) {
-            if (fscanf(gainsFile, "%lf %lf %lf", &attitudePid[axis].proportional,
-                       &attitudePid[axis].integral, &attitudePid[axis].derivative) != 3) {
-                fprintf(stderr, "Invalid PID gains file\\n");
-                exit(EXIT_FAILURE);
-            }
+        raise ValueError('unexpected CubeSat controller initialization')
+    load = """    /* Load this case's natural frequency once. */
+    static int frequencyLoaded = 0;
+    if (!frequencyLoaded) {
+        FILE *frequencyFile = FileOpen(InOutPath, "natural_frequency.txt", "r");
+        if (fscanf(frequencyFile, "%lf", &testNaturalFrequency) != 1 ||
+            !isfinite(testNaturalFrequency) || testNaturalFrequency <= 0.0) {
+            fprintf(stderr, "Invalid natural frequency file\\n");
+            exit(EXIT_FAILURE);
         }
-        fclose(gainsFile);
-        pidGainsLoaded = 1;
+        fclose(frequencyFile);
+        frequencyLoaded = 1;
     }
 
-'''
+"""
     source.write_text(text.replace(marker, load + marker))
     helpers.run_command(['make', 'GUIFLAG=', '42'], root, build_log)
 
@@ -161,7 +181,7 @@ def validate(case):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--cases', type=Path, default=HERE / 'configurations.csv', help='PID configuration CSV')
+    parser.add_argument('--cases', type=Path, default=HERE / 'configurations.csv', help='natural frequency configuration CSV')
     parser.add_argument('--output', type=Path, default=HERE / 'results', help='new output directory')
     args = parser.parse_args()
     cases = read_cases(args.cases)
@@ -176,14 +196,14 @@ def main():
             helpers.check_config(root / 'InOut' / 'Inp_Sim.txt')
             helpers.configure(root / 'InOut' / 'SC_Cubesat1U.txt')
             instrument(root, helpers, output / 'build.log')
-            for name, gains in cases:
+            for name, frequency in cases:
                 print(f'Running {name}...', flush=True)
                 case = output / name
                 case.mkdir()
                 case_input = Path(temp) / ('input_' + name)
                 shutil.copytree(root / 'InOut', case_input)
-                (case_input / 'pid_gains.txt').write_text(''.join(' '.join(format(x, '.17g') for x in gains[i:i+3]) + '\n' for i in (0, 3, 6)))
-                (case / 'gains.json').write_text(json.dumps(dict(zip(FIELDS, [name] + gains)), indent=2) + '\n')
+                (case_input / 'natural_frequency.txt').write_text(format(frequency, '.17g') + '\n')
+                (case / 'frequency.json').write_text(json.dumps({'case_id': name, 'natural_frequency': frequency}, indent=2) + '\n')
                 helpers.run_command([str(root / '42'), str(case_input)], root, case / 'run.log')
                 validate(case_input)
                 for filename in ('telemetry.csv', 'settling.csv', 'target_events.csv'):
