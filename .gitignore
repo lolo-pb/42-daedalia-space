@@ -13,3 +13,4 @@ a.out
 /Utilities/magnetorquer_tests/results/
 /Utilities/magnetorquer_tests/results.zip
 /Utilities/pid_tests/results/
+/Utilities/magnetorquer_tests/__pycache__
