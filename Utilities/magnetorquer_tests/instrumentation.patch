@@ -1,0 +1,50 @@
+--- a/Source/42exec.c
++++ b/Source/42exec.c
+@@ -315,6 +315,8 @@
+       }
+ }
+ /**********************************************************************/
++#include "magnetorquer_telemetry.c"
++
+ long SimStep(void)
+ {
+       long Isc;
+@@ -344,6 +346,7 @@
+                PartitionForces(S); /* Orbit-affecting and "internal" */
+             }
+          }
++         MtbObserveStep();
+          CommLinkPerformance();
+          Report();  /* File Output */
+       }
+@@ -378,11 +381,13 @@
+             PartitionForces(S); /* Orbit-affecting and "internal" */
+          }
+       }
++      MtbObserveStep();
+       CommLinkPerformance();
+       Report();  /* File Output */
+ 
+       /* Exit when Stoptime is reached */
+       if (SimComplete) {
++         MtbObserveFinish();
+          if (TimeMode == FAST_TIME) {
+             RealRunTime(&TotalRunTime,DTSIM);
+             printf("     Total Run Time = %9.2lf sec\n", TotalRunTime);
+--- a/Source/CubeSatFsw.c
++++ b/Source/CubeSatFsw.c
+@@ -1,5 +1,6 @@
+ #include "42.h"
+ #include "CubeSatFsw.h"
++#include "magnetorquer_telemetry.h"
+ 
+ #define PID_DEFAULTS              \
+ .integral = 0.0,              \
+@@ -152,6 +153,7 @@
+         C2Q(targetMatrix, targetAttitude);
+     }
+ 
++    MtbObserveTarget(targetAttitude, AC->Time);
+     QxQT(estimatedAttitude, targetAttitude, errorQuaternion);
+     RECTIFYQ(errorQuaternion);
+ 
