@@ -5,6 +5,7 @@ import csv
 import hashlib
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
@@ -73,7 +74,10 @@ def run_command(command, cwd, log):
     with log.open('a') as f:
         f.write('\n$ ' + ' '.join(map(str, command)) + '\n')
         f.flush()
-        subprocess.run(command, cwd=cwd, stdout=f, stderr=subprocess.STDOUT, check=True)
+        env = os.environ.copy()
+        if Path(command[0]).name == '42':
+            env['ASAN_OPTIONS'] = 'detect_leaks=0'
+        subprocess.run(command, cwd=cwd, stdout=f, stderr=subprocess.STDOUT, check=True, env=env)
 
 
 def copy_root(destination):

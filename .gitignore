@@ -10,3 +10,4 @@ a.out
 42.exe
 *.ipynb_checkpoints
 /InOut/graphs
+/Utilities/magnetorquer_tests/results/
